@@ -14,10 +14,12 @@
   "delete": "Delete",
   "confirm_delete": "Delete this task?",
   "no_tasks": "No tasks yet",
+  "no_project_members": "No active project members",
+  "project_members_load_error": "Could not load project members. Please try again.",
   "soon": "Coming soon (M3)",
   "add_to_calendar": "Add to Google Calendar",
   "cols": {
-    "task_id": "Task ID", "date_range": "Date Range", "category": "Category", "title": "Title",
+    "owner": "Owner", "assignees": "Assignees", "task_id": "Task ID", "task_code": "Legacy task code", "date_range": "Date Range", "category": "Category", "title": "Title",
     "description": "Description", "assigned_to": "Assigned To", "status": "Status",
     "percent": "% Complete", "mandays": "Mandays", "note": "Note", "project": "Project", "phase": "Phase"
   },

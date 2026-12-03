@@ -21,8 +21,8 @@ export default function DashboardPage() {
         <thead><tr><th>{t('cols.project')}</th><th>Total</th><th>Complete</th><th>In Process</th><th>Not Started</th><th>Pending</th><th>Canceled</th><th>Mandays</th></tr></thead>
         <tbody>
           {data.byProject.map((p) => (
-            <tr key={p.project}>
-              <td><b>{p.project}</b></td><td>{p.total}</td><td>{p.complete}</td><td>{p.in_process}</td>
+            <tr key={p.project_id}>
+              <td><b>{p.project_name}</b></td><td>{p.total}</td><td>{p.complete}</td><td>{p.in_process}</td>
               <td>{p.not_started}</td><td>{p.pending}</td><td>{p.canceled}</td><td>{Number(p.mandays)}</td>
             </tr>
           ))}

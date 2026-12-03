@@ -1,9 +1,9 @@
 # PRD — wt-worktrace
 
-**Work Tracking** — ระบบบันทึก/ติดตามงานของตัวเอง (Chinnawat) ที่คร่อมหลายโปรเจกต์ (CDS, TSS, …)
+**Work Tracking** — ระบบบันทึก/ติดตามงานหลายโปรเจกต์ (CDS, TSS, …) โดยมีผู้ใช้และโครงสร้างทีม
 พร้อม import/export Excel ตาม format ที่ใช้อยู่จริง
 
-- **ประเภท:** Personal project (ใช้คนเดียวก่อน ยังไม่ทำ multi-user / auth)
+- **ประเภท:** Internal work-tracking app with Google OAuth and team visibility
 - **สถานะเอกสาร:** v0.1 — 2026-12-03
 - **Repo:** `ChinnawatS/wt-worktrace`
 
@@ -79,27 +79,88 @@ wt-worktrace/
 
 ## 4. Data Model
 
-### ตาราง `tasks`
+### ตาราง `users`
 | field | type | หมายเหตุ |
 |---|---|---|
 | id | int PK identity | |
-| project | nvarchar | `CDS` / `TSS` / … |
-| phase | nvarchar | เช่น `1. CDS ( Website )`, `8. TSS` |
-| task_id | nvarchar | `1.48`, `8.17` (เลขงานแบบที่เราใช้) |
-| start_date | date null | |
-| end_date | date null | |
-| category | nvarchar | ดู §6 |
-| title | nvarchar | หัวข้อสั้น |
-| description | nvarchar(max) | รายละเอียด (รองรับหลายบรรทัด/bullet) |
-| assigned_to | nvarchar | default `Chinnawat DIT` |
-| status | nvarchar | ดู §6 |
-| percent_complete | decimal(5,2) | 0–100 (auto จาก status, แก้ได้) |
+| google_sub | nvarchar(255) unique | รหัสบัญชีจาก Google |
+| email / name / picture_url | nvarchar | ข้อมูลโปรไฟล์ Google |
+| email_verified | bit | |
+| created_at / updated_at | datetime2 | ไม่มี `last_login_at`; เก็บการ login ใน activity log |
+
+### ตาราง `projects`
+| field | type | หมายเหตุ |
+|---|---|---|
+| id | int PK identity | Internal ID |
+| project_id | varchar(10) unique | Business ID รูปแบบ `P` + 9 หลัก เช่น `P000000001` |
+| project_name | nvarchar(255) | ชื่อที่แสดง เช่น `CDS`, `TSS` |
+| description | nvarchar(max) null | |
+| status | nvarchar(50) | |
+| created_by / updated_by | int FK null | อ้าง `users.id`; ข้อมูลที่ย้ายมาไม่ระบุผู้แก้ย้อนหลัง |
+| is_active | bit | |
+| created_at / updated_at | datetime2 | ข้อมูลเดิมตั้งเป็นเวลาที่ migration |
+
+### ตาราง `project_members`
+Mapping ผู้ใช้กับ project; ผู้ใช้เข้าร่วมได้หลาย project
+
+| field | type | หมายเหตุ |
+|---|---|---|
+| id | int PK identity | |
+| project_id | varchar(10) FK | `projects.project_id` |
+| user_id | int FK | `users.id` |
+| role | nvarchar(50) | `admin`, `member`, `viewer` |
+| is_active | bit | filtered unique จำกัดสมาชิก active ซ้ำ |
+| joined_at / created_at / updated_at | datetime2 | |
+
+`admin` และ `member` แก้ไขงานได้; `viewer` อ่านได้อย่างเดียว. Project member เห็น tasks ของ project; task assignment แยกเป็นความรับผิดชอบ ไม่ใช่สมาชิกภาพ project.
+
+### ตาราง `project_tasks`
+หนึ่งแถวต่อรายการงานจริง; project หนึ่งมีหลาย tasks
+
+| field | type | หมายเหตุ |
+|---|---|---|
+| id | int PK identity | Internal ID |
+| task_id | varchar(10) unique | Business ID รูปแบบ `T` + เลข 9 หลัก เช่น `T000000001` |
+| project_id | varchar(10) FK | `projects.project_id` |
+| task_code | nvarchar(50) null | รหัสเดิมจาก Excel เช่น `1.48`, `8.17` |
+| phase | nvarchar(200) null | |
+| start_date / end_date | date null | |
+| category | nvarchar(50) null | |
+| title | nvarchar(500) | |
+| description | nvarchar(max) null | |
+| status | nvarchar(50) null | |
+| percent_complete | decimal(5,2) | 0–100 |
 | mandays | decimal(6,2) null | |
 | note | nvarchar(max) null | |
-| sort_order | int | ลำดับแสดงในแต่ละ phase |
-| created_at / updated_at | datetime2 | |
+| sort_order | int | |
+| created_by / updated_by | int FK null | `users.id`; ค่าเดิมเป็น `NULL` |
+| is_active | bit | soft delete |
+| created_at / updated_at | datetime2 | ค่าเดิมเป็นเวลาที่ migration |
 
-> เฟสแรกใช้ตารางเดียวพอ · `project` / `phase` / `category` / `status` เก็บเป็น string (ยังไม่แยกตาราง lookup)
+### ตาราง `task_assignees`
+Mapping งานกับผู้รับผิดชอบหลายคน; หนึ่งแถวต่อหนึ่ง user
+
+| field | type | หมายเหตุ |
+|---|---|---|
+| id | int PK identity | |
+| task_id | varchar(10) FK | `project_tasks.task_id` |
+| user_id | int FK | `users.id` |
+| assigned_by | int FK | ผู้กำหนดผู้รับผิดชอบ |
+| assigned_at | datetime2 | |
+| is_active | bit | รองรับการถอด/เพิ่มผู้รับผิดชอบ |
+
+ผู้รับผิดชอบต้องเป็น active member ของ project นั้น. ข้อมูล `assigned_to` เดิมที่เป็นข้อความจะไม่ถูกเดาเป็นบัญชีผู้ใช้; งานที่ย้ายมาเริ่มต้นโดยไม่มี assignees และข้อความ legacy จะถูกทิ้งหลังตรวจ migration สำเร็จ.
+
+### ตาราง `teams` และ `teams_member`
+- `teams`: `id` identity, `team_id` unique รูปแบบ `TM00000001`, `leader_id` FK ไป `users.id`, `name`, `description`, `is_active`, timestamps.
+- `teams_member`: `id` identity, `team_id` FK แบบ `VARCHAR(10)` ไป `teams.team_id`, `team_member_id` FK แบบ `INT` ไป `users.id`, `is_active`, timestamps. ผู้ใช้มีสมาชิกภาพ active ได้หนึ่งทีม.
+- Team hierarchy อาศัยการเป็นสมาชิกของทีมแม่; ไม่มี `parent_team_id`.
+- Team membership ไม่ได้ให้สิทธิ์ทุก project อัตโนมัติ. หัวหน้ามองเห็นข้อมูล project/task ที่สมาชิกใน team มีสิทธิ์ ตาม recursive team scope.
+
+### ตาราง logs
+- `activity_logs` บันทึก HTTP requests ทั้งหมดของระบบ พร้อม method, path, ผู้ใช้, status, ระยะเวลา และข้อมูล request ที่ผ่านการ redact.
+- `project_logs` บันทึก event การเปลี่ยนข้อมูล project/task ด้วย `entity_type`, `entity_id`, `action`, `details`, `user_id`, `created_at`.
+- `error_logs` เก็บ requests ที่ตอบ HTTP status ตั้งแต่ 400 ขึ้นไป.
 
 ---
 
@@ -107,7 +168,7 @@ wt-worktrace/
 
 ### 5.1 Task management
 - ตารางแสดงงาน **group ตาม project → phase**, แถวมีสีตาม status (ดู §6)
-- ฟอร์ม Add/Edit: project, phase, task_id, start, end, category, title, description, assigned, status, mandays, note
+- `project_id` เป็น Business ID `P` + 9 หลัก; `task_id` ออกให้อัตโนมัติใน `project_tasks` รูปแบบ `T` + 9 หลัก. ฟอร์ม Add/Edit อ้าง project ด้วย `project_id` และแสดง `project_name`
 - `percent_complete` auto จาก status (Complete=100, In Process=50, อื่นๆ=0) แต่แก้เองได้
 - ลบงาน (confirm ก่อน)
 - filter: project / status / category / ช่วงวันที่ · ค้นหา keyword (title/description)
@@ -163,6 +224,7 @@ wt-worktrace/
 | K | Mandays |
 | L | Note |
 
+- ค่า `Task ID` จาก Excel เช่น `1.48` map ไป `project_tasks.task_code`; `project_tasks.task_id` เป็นรหัสระบบรูปแบบ `T000000001` และไม่แทนรหัสเดิมจาก Excel
 - วันที่รูปแบบ `yyyy-mm-dd`
 - แถว phase = มีค่าเฉพาะคอลัมน์ A (เป็นหัวกลุ่ม), แถว `Total` = ข้ามตอน import
 - หัวตารางพื้นน้ำเงิน `1F4E79` ตัวอักษรขาว
@@ -179,6 +241,9 @@ GET    /api/tasks            # list (query: project, status, category, q)
 POST   /api/tasks            # create
 PUT    /api/tasks/:id        # update
 DELETE /api/tasks/:id        # delete
+GET    /api/projects/:project/members # list active project members
+POST   /api/projects/:project/members # project admin adds member
+DELETE /api/projects/:project/members/:userId # project admin removes member
 POST   /api/import           # upload xlsx -> parse -> insert
 GET    /api/export           # download xlsx (query: project)
 GET    /api/template         # download blank template xlsx
@@ -210,7 +275,7 @@ volumes: { mssql-data: {} }
 
 | เฟส | งาน |
 |---|---|
-| **M1 — Setup** | docker-compose (SQL Server), backend skeleton + Prisma schema, migrate ตาราง `tasks`, seed จาก `seed.js` (147 งาน) |
+| **M1 — Setup** | docker-compose (SQL Server), backend skeleton + `mssql` schema/init/seed, ตาราง `users`, `projects`, `project_members`, `project_tasks`, `task_assignees`, `teams`, `teams_member` และ logs |
 | **M2 — CRUD + Table** | API tasks + React ตาราง group/สี + ฟอร์ม add/edit/delete + filter/search |
 | **M3 — Excel** | import + create template + export (ตาม §7) |
 | **M4 — Dashboard** | KPI + สรุปตาม status/project |

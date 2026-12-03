@@ -17,7 +17,7 @@ export async function addTaskToCalendar(email: string, task: Task) {
   const res = await calendar.events.insert({
     calendarId: 'primary',
     requestBody: {
-      summary: `[${task.project}] ${task.title}`,
+      summary: `[${task.project_name}] ${task.title}`,
       description: [task.description, task.note].filter(Boolean).join('\n\n') || undefined,
       start: { date: fmt(start) },
       end: { date: fmt(endExclusive) },

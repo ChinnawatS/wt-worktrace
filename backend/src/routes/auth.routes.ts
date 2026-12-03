@@ -10,15 +10,18 @@ router.get('/google/login', (_req, res) => {
 
 // Google เด้งกลับมาพร้อม ?code -> ออก JWT แล้วเด้งกลับ frontend
 router.get('/google/callback', async (req, res) => {
-  const front = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const front = process.env.FRONTEND_URL || 'http://localhost:5174';
   try {
-    const { appToken } = await handleCallback(req.query.code as string | undefined);
+    const { appToken, user } = await handleCallback(req.query.code as string | undefined);
+    res.locals.requestLogUser = user;
     const url = new URL('/auth/callback', front);
     url.searchParams.set('token', appToken);
     res.redirect(url.toString());
   } catch (e) {
+    const error = e instanceof Error ? e : new Error('login failed');
+    res.locals.requestLogError = error.message;
     const url = new URL('/auth/callback', front);
-    url.searchParams.set('error', (e as Error).message || 'login failed');
+    url.searchParams.set('error', error.message || 'login failed');
     res.redirect(url.toString());
   }
 });

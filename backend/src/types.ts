@@ -1,14 +1,25 @@
+export interface TaskAssignee {
+  user_id: number;
+  name: string | null;
+  email: string;
+}
+
 export interface Task {
-  id: number;
-  project: string;
+  task_id: string;
+  is_active: boolean;
+  created_by: number | null;
+  updated_by: number | null;
+  can_edit: boolean;
+  assignees: TaskAssignee[];
+  project_id: string;
+  project_name: string;
   phase: string | null;
-  task_id: string | null;
+  task_code: string | null;
   start_date: string | null;
   end_date: string | null;
   category: string | null;
   title: string;
   description: string | null;
-  assigned_to: string | null;
   status: string | null;
   percent_complete: number;
   mandays: number | null;
@@ -18,9 +29,17 @@ export interface Task {
   updated_at?: string;
 }
 
-export type TaskInput = Partial<Task> & { title: string };
+export type TaskInput = Partial<Omit<Task,
+  'task_id' | 'is_active' | 'created_by' | 'updated_by' | 'can_edit' |
+  'assignees' | 'created_at' | 'updated_at' | 'project_name'
+>> & {
+  project_id: string;
+  title: string;
+  assignee_ids?: number[];
+};
 
 export interface AuthUser {
+  id: number;
   sub: string;
   email: string;
   name?: string;

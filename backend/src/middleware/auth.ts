@@ -11,7 +11,9 @@ export function requireAuth(req: AuthedRequest, res: Response, next: NextFunctio
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'no token' });
   try {
-    req.user = verifyToken(token);
+    const user = verifyToken(token);
+    if (!Number.isInteger(user.id) || user.id <= 0) return res.status(401).json({ error: 'invalid token' });
+    req.user = user;
     next();
   } catch {
     res.status(401).json({ error: 'invalid token' });

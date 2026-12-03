@@ -1,7 +1,7 @@
 import { request } from './client';
 
 export interface ProjectRow {
-  project: string; total: number; complete: number; in_process: number;
+  project_id: string; project_name: string; total: number; complete: number; in_process: number;
   not_started: number; pending: number; canceled: number; mandays: number;
 }
 export interface DashboardData {

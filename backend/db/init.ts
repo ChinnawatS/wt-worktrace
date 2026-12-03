@@ -19,10 +19,16 @@ async function main() {
   await master.close();
 
   const pool = await sql.connect({ ...base, database: dbName });
-  const ddl = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
-  await pool.request().batch(ddl);
+  const baseline = await pool.request().query(`
+    SELECT CASE WHEN OBJECT_ID('dbo.schema_migrations', 'U') IS NOT NULL
+      AND EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = N'project-model-v1')
+      THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS applied`);
+  if (!baseline.recordset[0].applied) {
+    const ddl = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
+    await pool.request().batch(ddl);
+  }
   await pool.close();
-  console.log(`DB '${dbName}' + tables ready.`);
+  console.log(`DB '${dbName}' baseline schema ready. Run npm run db:migrate:business-ids after backing up before starting the refactored app.`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -41,14 +41,51 @@ export async function handleCallback(code?: string): Promise<{ appToken: string;
   const p = ticket.getPayload()!;
   const email = (p.email || '').toLowerCase();
   if (allowed.length && !allowed.includes(email)) throw httpError(403, 'email not allowed');
+  const userId = await saveGoogleUser({
+    sub: p.sub,
+    email,
+    name: p.name,
+    picture: p.picture,
+    emailVerified: p.email_verified === true,
+  });
   await saveTokens(email, tokens);
-  const user: AuthUser = { sub: p.sub, email: p.email!, name: p.name, picture: p.picture };
+  const user: AuthUser = { id: userId, sub: p.sub, email: p.email!, name: p.name, picture: p.picture };
   const appToken = jwt.sign(user, process.env.JWT_SECRET as string, { expiresIn: '7d' });
   return { appToken, user };
 }
 
 export function verifyToken(token: string): AuthUser {
   return jwt.verify(token, process.env.JWT_SECRET as string) as AuthUser;
+}
+
+async function saveGoogleUser(profile: {
+  sub: string;
+  email: string;
+  name?: string;
+  picture?: string;
+  emailVerified: boolean;
+}): Promise<number> {
+  const pool = await getPool();
+  const result = await pool.request()
+    .input('google_sub', sql.NVarChar(255), profile.sub)
+    .input('email', sql.NVarChar(320), profile.email)
+    .input('name', sql.NVarChar(200), profile.name || null)
+    .input('picture_url', sql.NVarChar(2048), profile.picture || null)
+    .input('email_verified', sql.Bit, profile.emailVerified)
+    .query(`
+      MERGE dbo.users AS t
+      USING (SELECT @google_sub AS google_sub) AS s ON t.google_sub = s.google_sub
+      WHEN MATCHED THEN UPDATE SET
+        email = @email, name = @name, picture_url = @picture_url,
+        email_verified = @email_verified,
+        updated_at = SYSUTCDATETIME()
+      WHEN NOT MATCHED THEN
+        INSERT (google_sub, email, name, picture_url, email_verified)
+        VALUES (@google_sub, @email, @name, @picture_url, @email_verified)
+      OUTPUT INSERTED.id;`);
+  const id = result.recordset[0]?.id;
+  if (typeof id !== 'number') throw new Error('Could not resolve Google user ID after save.');
+  return id;
 }
 
 // เก็บ/อัปเดต token (คง refresh_token เดิมถ้ารอบนี้ไม่ได้ส่งมา)
