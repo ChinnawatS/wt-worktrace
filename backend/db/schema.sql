@@ -26,8 +26,10 @@ BEGIN
     name           NVARCHAR(200) NULL,
     picture_url    NVARCHAR(2048) NULL,
     email_verified BIT NOT NULL CONSTRAINT DF_users_email_verified DEFAULT 0,
+    role            VARCHAR(16) NOT NULL CONSTRAINT DF_users_role DEFAULT 'user',
     created_at     DATETIME2 NOT NULL CONSTRAINT DF_users_created DEFAULT SYSUTCDATETIME(),
-    updated_at     DATETIME2 NOT NULL CONSTRAINT DF_users_updated DEFAULT SYSUTCDATETIME()
+    updated_at     DATETIME2 NOT NULL CONSTRAINT DF_users_updated DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT CK_users_role CHECK (role IN ('user', 'admin'))
   );
 END;
 

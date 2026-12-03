@@ -1,43 +1,89 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { setToken, getToken } from '../api/client';
-import type { User } from '../types';
-
-function decodeJwt(token: string): User | null {
-  try {
-    const payload = token.split('.')[1];
-    const json = decodeURIComponent(escape(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))));
-    return JSON.parse(json) as User;
-  } catch { return null; }
-}
+﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { authApi, type AuthSession } from '../api/axiosClient';
+import { clearSession, getToken, getViewedUserId, setToken, setViewedUserId } from './authSession';
+import type { SessionUser } from '../types';
 
 interface AuthContextValue {
-  user: User | null;
+  user: SessionUser | null;
+  canManage: boolean;
+  viewingAs: boolean;
   authed: boolean;
+  checking: boolean;
+  sessionFailed: boolean;
+  viewAs: (userId: number | null) => Promise<void>;
   login: (token: string) => void;
   logout: () => void;
 }
 
 const AuthCtx = createContext<AuthContextValue | null>(null);
-// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthCtx) as AuthContextValue;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    try { return JSON.parse(localStorage.getItem('wt_user') || 'null'); } catch { return null; }
-  });
-  const authed = !!getToken() && !!user;
+  const [token, setSessionToken] = useState(getToken);
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [checking, setChecking] = useState(Boolean(token));
+  const [sessionFailed, setSessionFailed] = useState(false);
 
-  const login = (token: string) => {
-    setToken(token);
-    const u = decodeJwt(token);
-    localStorage.setItem('wt_user', JSON.stringify(u));
-    setUser(u);
-  };
-  const logout = () => {
-    setToken(null);
-    localStorage.removeItem('wt_user');
-    setUser(null);
-  };
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    const target = getViewedUserId();
 
-  return <AuthCtx.Provider value={{ user, authed, login, logout }}>{children}</AuthCtx.Provider>;
+    async function restore() {
+      try {
+        let current: AuthSession;
+        try {
+          current = await authApi.session(target);
+        } catch (error) {
+          const status = (error as { response?: { status?: number } }).response?.status;
+          if (!active || target === null || (status !== 403 && status !== 404)) throw error;
+          setViewedUserId(null);
+          current = await authApi.session(null);
+        }
+        if (active) setSession(current);
+      } catch {
+        if (active) setSessionFailed(true);
+      } finally {
+        if (active) setChecking(false);
+      }
+    }
+
+    void restore();
+    return () => { active = false; };
+  }, [token]);
+
+  async function viewAs(userId: number | null) {
+    const current = await authApi.session(userId);
+    if (!token || token !== getToken()) return;
+    setViewedUserId(current.user.id === current.actor.id ? null : current.user.id);
+    setSession(current);
+  }
+
+  function login(newToken: string) {
+    setViewedUserId(null);
+    setToken(newToken);
+    setChecking(true);
+    setSessionFailed(false);
+    setSessionToken(newToken);
+  }
+
+  function logout() {
+    clearSession();
+    setSessionToken(null);
+    setSession(null);
+    setSessionFailed(false);
+    setChecking(false);
+  }
+
+  const viewingAs = !!session && session.actor.id !== session.user.id;
+  const canManage = session?.actor.role === 'admin' && !viewingAs;
+  const user = session?.user ?? null;
+
+  return (
+    <AuthCtx.Provider value={{
+      user, canManage, viewingAs, authed: !!token && !!user, checking, sessionFailed, viewAs, login, logout,
+    }}>
+      {children}
+    </AuthCtx.Provider>
+  );
 }

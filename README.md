@@ -66,6 +66,14 @@ VALUES (@project_id, @user_id, N'admin');
 
 ### Teams / leaders
 
+หน้า **My Teams** แสดงทีมที่ผู้ใช้สังกัดหรือดูแล หัวหน้าทีมเลือกสมาชิกจากดรอปดาวน์เพื่อดูงานที่ได้รับมอบหมายได้ แอดมินจัดการชื่อทีม คำอธิบาย หัวหน้า และสมาชิกจาก **User Management → Actions → Teams**.
+
+ในฟอร์ม Teams ช่อง **Team Lead** คือหัวหน้าโดยตรงของผู้ใช้ที่เปิดอยู่ และช่อง **Team Member** คือผู้ที่รายงานตรงมาที่ผู้ใช้คนนั้น หากเลือกสมาชิกจากทีมอื่น ระบบจะย้ายสมาชิกภาพมาอยู่ในทีมที่ผู้ใช้นั้นดูแล.
+
+สำหรับฐานข้อมูลเดิม ให้รัน `npm run db:migrate:user-roles` จากโฟลเดอร์ `backend` ก่อนเปิด Backend รุ่นใหม่ สคริปต์เพิ่ม role ให้ผู้ใช้เดิมเป็น `user` และใช้บัญชี Google ที่ยืนยันแล้วใน `TEAM_ADMIN_EMAILS` ตั้งผู้ดูแลเริ่มต้นเมื่อยังไม่มีผู้ดูแลที่ใช้งานได้ หลังจากนั้นให้จัดการ role ในหน้า **User Management**.
+
+ปุ่ม **View as user** บน Header ใช้ดูพื้นที่ทำงานของบัญชีที่เลือกในโหมดอ่านอย่างเดียว การดูจะใช้ขอบเขตข้อมูลของผู้ใช้ที่เลือก และ Activity Log จะบันทึก ID ของแอดมินกับผู้ใช้ที่ถูกเลือก.
+
 ตาราง `teams` เก็บ `id` (IDENTITY), `team_id` business ID (`TM00000001` ต่อเนื่อง), `leader_id` ที่อ้างถึง `users.id`, ชื่อ/คำอธิบาย/สถานะ และ timestamps. `teams_member.team_id VARCHAR(10)` อ้างถึง `teams.team_id`; `team_member_id INT` อ้างถึง `users.id`. ผู้ใช้มีสมาชิกภาพทีมแบบ active ได้หนึ่งทีม. ตารางทีมกำหนดขอบเขตผู้ใช้ที่หัวหน้ามองเห็นแบบ recursive เท่านั้น ไม่ได้ให้สิทธิ์เข้า project โดยอัตโนมัติ: หัวหน้าทีมเห็นงานเมื่อผู้ใช้ใน team scope เป็นสมาชิก project หรือเป็น assignee ที่ยังเป็นสมาชิก project อยู่. ข้อมูลปัจจุบันและความสัมพันธ์ทั้งหมดดูได้ที่ [DATABASE.md](DATABASE.md).
 
 สร้างทีมลูกโดยเพิ่มหัวหน้าทีมนั้นเป็นสมาชิกของทีมแม่ (ไม่ใช้ `parent_team_id`):
@@ -101,8 +109,10 @@ SELECT team_id, @child_leader_id FROM @team;
 ```bash
 cd frontend
 npm install
-npm run dev                     # เว็บที่ http://localhost:5174 (proxy /api -> 4001)
+npm run dev                     # เว็บที่ http://localhost:5174/web/ (proxy /api -> 4001)
 ```
+
+หน้าเว็บใช้เส้นทาง `/web/` เช่น `/web/dashboard` ส่วน Backend ใช้ `/api/`. สำหรับ production ให้เสิร์ฟ Frontend build ใต้ `/web/` และใช้ `index.html` เป็น SPA fallback สำหรับเส้นทางใต้ `/web/`. ส่งคำขอใต้ `/api/` ไปยัง Backend และตั้ง `FRONTEND_URL` เป็น origin ของเว็บเพื่อให้ Google OAuth กลับมาที่ `/web/auth/callback`.
 
 ## โครงสร้าง
 ```

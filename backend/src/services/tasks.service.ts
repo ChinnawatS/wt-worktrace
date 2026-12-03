@@ -180,10 +180,21 @@ async function recordActivity(
 
 export interface TaskFilters { project_id?: string; status?: string; category?: string; q?: string }
 
-export async function listTasks(userId: number, filters: TaskFilters = {}): Promise<Task[]> {
+export async function listTasks(userId: number, filters: TaskFilters = {}, subordinateId?: number): Promise<Task[]> {
   const pool = await getPool();
   const request = pool.request().input('user_id', sql.Int, userId);
   let where = `task.is_active = 1 AND project.is_active = 1 AND ${TASK_ACCESS}`;
+  if (subordinateId !== undefined) {
+    request.input('subordinate_id', sql.Int, subordinateId);
+    where += ` AND @subordinate_id <> @user_id
+      AND @subordinate_id IN (SELECT id FROM visible_users)
+      AND EXISTS (
+        SELECT 1 FROM dbo.task_assignees AS assigned
+        INNER JOIN dbo.project_members AS member
+          ON member.project_id = task.project_id AND member.user_id = assigned.user_id AND member.is_active = 1
+        WHERE assigned.task_id = task.task_id AND assigned.user_id = @subordinate_id AND assigned.is_active = 1
+      )`;
+  }
   if (filters.project_id) {
     if (!PROJECT_ID_PATTERN.test(filters.project_id)) throw httpError(400, 'invalid project id');
     request.input('project_id', sql.VarChar(10), filters.project_id);

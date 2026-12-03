@@ -70,3 +70,8 @@ export interface User {
   name?: string;
   picture?: string;
 }
+
+export type UserRole = 'user' | 'admin';
+export interface SessionUser extends User {
+  role: UserRole;
+}

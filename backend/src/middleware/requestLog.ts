@@ -4,6 +4,7 @@ import { writeErrorLog, writeRequestLog } from '../services/request-logs.service
 
 interface LogRequest extends Request {
   user?: AuthUser;
+  actor?: AuthUser;
 }
 
 interface LogResponse extends Response {
@@ -49,7 +50,8 @@ function logFailure(label: string, error: unknown): void {
 }
 
 function snapshot(req: LogRequest, res: LogResponse) {
-  const user = res.locals.requestLogUser ?? req.user;
+  const user = res.locals.requestLogUser ?? req.actor ?? req.user;
+  const viewedUserId = req.actor && req.user?.id !== req.actor.id ? req.user?.id : undefined;
   return {
     method: String(req.method || '').toUpperCase(),
     path: requestPath(req),
@@ -57,7 +59,7 @@ function snapshot(req: LogRequest, res: LogResponse) {
     user_uid: user?.sub ?? null,
     user_name: user?.name ?? null,
     ip: clientIp(req),
-    req_query: req.query,
+    req_query: viewedUserId ? { query: req.query, view_as_user_id: viewedUserId } : req.query,
     req_body: req.body,
   };
 }

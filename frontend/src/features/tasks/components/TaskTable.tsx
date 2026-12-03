@@ -4,12 +4,13 @@ import type { Task } from '../../../types';
 
 interface Props {
   tasks: Task[];
+  readOnly: boolean;
   onEdit: (t: Task) => void;
   onDelete: (taskId: string) => void;
   onCalendar: (taskId: string) => void;
 }
 
-export default function TaskTable({ tasks, onEdit, onDelete, onCalendar }: Props) {
+export default function TaskTable({ tasks, readOnly, onEdit, onDelete, onCalendar }: Props) {
   const { t } = useTranslation();
   return (
     <table>
@@ -17,11 +18,11 @@ export default function TaskTable({ tasks, onEdit, onDelete, onCalendar }: Props
         <tr>
           <th>{t('cols.assignees')}</th><th>{t('cols.task_id')}</th><th>{t('cols.date_range')}</th><th>{t('cols.category')}</th>
           <th>{t('cols.title')}</th><th>{t('cols.status')}</th><th>{t('cols.percent')}</th>
-          <th>{t('cols.mandays')}</th><th></th>
+          <th>{t('cols.mandays')}</th>{!readOnly && <th></th>}
         </tr>
       </thead>
       <tbody>
-        {tasks.length === 0 && <tr><td colSpan={9} className="empty">{t('no_tasks')}</td></tr>}
+        {tasks.length === 0 && <tr><td colSpan={readOnly ? 8 : 9} className="empty">{t('no_tasks')}</td></tr>}
         {tasks.map((x) => (
           <tr key={x.task_id} className={statusClass(x.status)}>
             <td>{x.assignees.map((assignee) => assignee.name || assignee.email).join(', ')}</td>
@@ -32,13 +33,13 @@ export default function TaskTable({ tasks, onEdit, onDelete, onCalendar }: Props
             <td>{x.status}</td>
             <td>{Number(x.percent_complete)}%</td>
             <td>{x.mandays ?? ''}</td>
-            <td className="actions">
+            {!readOnly && <td className="actions">
               <button title={t('add_to_calendar')} onClick={() => onCalendar(x.task_id)}>📅</button>
               {x.can_edit && <>
                 <button onClick={() => onEdit(x)}>✎</button>
                 <button onClick={() => onDelete(x.task_id)}>🗑</button>
               </>}
-            </td>
+            </td>}
           </tr>
         ))}
       </tbody>

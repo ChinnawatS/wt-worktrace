@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { STATUSES, CATEGORIES, PCT } from '../../../utils/constants';
-import { projectsApi } from '../../../api/tasks.api';
+import { projectsApi } from '../../../api/axiosClient';
 import type { Project, ProjectMember, TaskForm, TaskInput } from '../../../types';
+import BackdropDialog from '../../../components/common/BackdropDialog';
 
 interface Props {
   initial: TaskForm;
@@ -13,9 +14,15 @@ interface Props {
 
 export default function TaskFormModal({ initial, projects, onClose, onSave }: Props) {
   const { t } = useTranslation();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const headingId = useId();
   const [form, setForm] = useState<TaskForm>(initial);
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [membersLoadFailed, setMembersLoadFailed] = useState(false);
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, []);
+
   useEffect(() => {
     let active = true;
     setMembersLoadFailed(false);
@@ -47,9 +54,8 @@ export default function TaskFormModal({ initial, projects, onClose, onSave }: Pr
   };
 
   return (
-    <div className="modal" onClick={(e) => (e.target as HTMLElement).classList.contains('modal') && onClose()}>
-      <div className="dialog">
-        <h3>{form.task_id ? t('edit_task') : t('add_task')}</h3>
+    <BackdropDialog className="dialog task-dialog" ref={dialog} aria-labelledby={headingId} onClose={onClose}>
+        <h3 id={headingId}>{form.task_id ? t('edit_task') : t('add_task')}</h3>
         <div className="grid">
           <label>{t('cols.project')}<select value={form.project_id} onChange={set('project_id')}>{projects.map((project) => <option key={project.project_id} value={project.project_id}>{project.project_name}</option>)}</select></label>
           <label>{t('cols.phase')}<input value={form.phase} onChange={set('phase')} /></label>
@@ -77,10 +83,9 @@ export default function TaskFormModal({ initial, projects, onClose, onSave }: Pr
           <label className="full">{t('cols.note')}<input value={form.note} onChange={set('note')} /></label>
         </div>
         <div className="dialog-actions">
-          <button onClick={onClose}>{t('cancel')}</button>
+          <button onClick={() => dialog.current?.close()}>{t('cancel')}</button>
           <button className="primary" onClick={submit}>{t('save')}</button>
         </div>
-      </div>
-    </div>
+    </BackdropDialog>
   );
 }

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { projectsApi, tasksApi } from '../../../api/tasks.api';
+import { projectsApi, tasksApi } from '../../../api/axiosClient';
 import { STATUSES } from '../../../utils/constants';
 import type { Project, Task, TaskForm, TaskInput } from '../../../types';
 import TaskTable from '../components/TaskTable';
 import TaskFormModal from '../components/TaskFormModal';
+import { useAuth } from '../../../store/authStore';
 
 const empty: TaskForm = {
   project_id: '', phase: '', task_code: '', start_date: '', end_date: '',
@@ -14,6 +15,7 @@ const empty: TaskForm = {
 
 export default function TasksPage() {
   const { t } = useTranslation();
+  const { viewingAs } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [project, setProject] = useState('');
@@ -46,7 +48,8 @@ export default function TasksPage() {
 
   return (
     <>
-      <div className="toolbar">
+      <h1 className="page-title">{t('nav.tasks')}</h1>
+      <div className="surface toolbar">
         <select value={project} onChange={(e) => setProject(e.target.value)}>
           <option value="">{t('all_projects')}</option>
           {projects.map((item) => <option key={item.project_id} value={item.project_id}>{item.project_name}</option>)}
@@ -56,15 +59,17 @@ export default function TasksPage() {
         </select>
         <input placeholder={t('search')} value={q} onChange={(e) => setQ(e.target.value)}
                onKeyDown={(e) => e.key === 'Enter' && load()} />
-        <button className="primary" disabled={!projects.length} onClick={() => setForm({
+        {!viewingAs && <button className="primary" disabled={!projects.length} onClick={() => setForm({
           ...empty,
           project_id: project || projects[0].project_id,
-        })}>+ {t('add_task')}</button>
+        })}>+ {t('add_task')}</button>}
         <span className="todo">{t('import_excel')} / {t('create_template')} / {t('export_excel')} — {t('soon')}</span>
       </div>
 
-      <TaskTable tasks={tasks}
-                 onEdit={(x) => setForm(toForm(x))} onDelete={del} onCalendar={calendar} />
+      <div className="surface table-scroll">
+        <TaskTable tasks={tasks} readOnly={viewingAs}
+                   onEdit={(x) => setForm(toForm(x))} onDelete={del} onCalendar={calendar} />
+      </div>
 
       {form && <TaskFormModal initial={form} projects={projects} onClose={() => setForm(null)} onSave={save} />}
     </>

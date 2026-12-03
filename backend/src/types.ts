@@ -45,3 +45,8 @@ export interface AuthUser {
   name?: string;
   picture?: string;
 }
+
+export type UserRole = 'user' | 'admin';
+export interface SessionUser extends AuthUser {
+  role: UserRole;
+}

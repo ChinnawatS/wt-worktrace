@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "db:init": "tsx db/init.ts",
     "db:migrate:business-ids": "tsx db/migrations/run-business-id-convention.ts",
+    "db:migrate:user-roles": "tsx db/migrations/run-user-roles.ts",
+    "db:seed:mock-users": "tsx db/seed-mock-users.ts",
     "db:seed": "tsx db/seed.ts"
   },
   "dependencies": {

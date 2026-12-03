@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><svg x="202" y="70" width="620" height="620" viewBox="0 0 512 512"><rect width="512" height="512" rx="102" fill="#0B1F44"/>
+    <path d="M326 180 H452 L425 228 H386 L337 335 Q329 352 310 352 H278 L334 228 H299 Z" fill="#14B8A6"/>
+    <path d="M82 190 L177 318 Q190 336 207 318 L258 214 Q272 187 288 214 L354 318"
+          fill="none" stroke="#FFFFFF" stroke-width="57" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg><text x="512" y="835" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="-3" fill="#0B1F44">WorkTrace</text></svg>
