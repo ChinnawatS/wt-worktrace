@@ -56,6 +56,9 @@ tr.st-not-started { background: #fff; }
 .login-card h2 { margin: 8px 0 0; font-size: 18px; }
 .login-card p { color: #64748b; margin: 6px 0 18px; }
 .login-card > div { display: inline-block; }
+.gbtn { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.gbtn .g { font-weight: 700; color: #4285F4; }
+.gbtn:hover { background: #f8fafc; }
 
 .modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; padding: 16px; z-index: 50; }
 .dialog { background: #fff; border-radius: 12px; padding: 20px; width: 640px; max-width: 100%; max-height: 90vh; overflow: auto; }

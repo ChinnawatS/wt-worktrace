@@ -1,3 +1,12 @@
+IF OBJECT_ID('dbo.google_tokens','U') IS NULL
+CREATE TABLE dbo.google_tokens (
+  email         NVARCHAR(200) PRIMARY KEY,
+  refresh_token NVARCHAR(MAX) NULL,
+  access_token  NVARCHAR(MAX) NULL,
+  expiry_date   BIGINT        NULL,
+  updated_at    DATETIME2     NOT NULL CONSTRAINT DF_gt_updated DEFAULT SYSUTCDATETIME()
+);
+
 IF OBJECT_ID('dbo.tasks','U') IS NULL
 CREATE TABLE dbo.tasks (
   id               INT IDENTITY(1,1) PRIMARY KEY,

@@ -15,6 +15,7 @@
   "confirm_delete": "ลบงานนี้?",
   "no_tasks": "ยังไม่มีงาน",
   "soon": "เร็วๆ นี้ (M3)",
+  "add_to_calendar": "เพิ่มลง Google Calendar",
   "cols": {
     "task_id": "รหัส", "date_range": "ช่วงวันที่", "category": "ประเภท", "title": "หัวข้อ",
     "description": "รายละเอียด", "assigned_to": "ผู้รับผิดชอบ", "status": "สถานะ",
