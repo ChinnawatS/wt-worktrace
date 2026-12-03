@@ -1,29 +1,39 @@
 :root {
   --blue: #1f4e79;
   --line: #e2e8f0;
-  --green: #c6efce; --bluebg: #bdd7ee; --yellow: #ffeb9c; --red: #ffc7ce; --grey: #f3f4f6;
+  --green: #c6efce; --bluebg: #bdd7ee; --yellow: #ffeb9c; --red: #ffc7ce;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, "Segoe UI", sans-serif; color: #1e293b; background: #f8fafc; font-size: 14px; }
+h3 { color: var(--blue); }
 button { cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 10px; }
 button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
 select, input, textarea { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 
-.wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-header h1 { color: var(--blue); font-size: 20px; margin: 8px 0; }
-header .right { display: flex; align-items: center; gap: 10px; }
-header .user { color: #475569; font-size: 13px; }
+/* layout */
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; background: var(--blue); color: #fff; flex-shrink: 0; }
+.sidebar .brand { font-weight: 700; font-size: 18px; padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,.15); }
+.sidebar nav { display: flex; flex-direction: column; padding: 8px; gap: 2px; }
+.sidebar nav a { color: #dbeafe; text-decoration: none; padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; gap: 10px; }
+.sidebar nav a:hover { background: rgba(255,255,255,.12); }
+.sidebar nav a.active { background: #fff; color: var(--blue); font-weight: 600; }
+.content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+.topbar .spacer { flex: 1; }
+.topbar .user { color: #475569; font-size: 13px; }
+.page { padding: 16px; }
+
 .lang button { padding: 3px 8px; }
 .lang button.on { background: var(--blue); color: #fff; border-color: var(--blue); }
 
-.kpis { display: flex; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+.kpis { display: flex; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
 .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; min-width: 120px; }
 .kpi b { display: block; font-size: 24px; color: var(--blue); }
 .kpi span { color: #64748b; font-size: 12px; }
 
-.toolbar { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; flex-wrap: wrap; }
 .toolbar .todo { color: #94a3b8; font-size: 12px; margin-left: auto; }
 
 table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -47,11 +57,18 @@ tr.st-not-started { background: #fff; }
 .login-card p { color: #64748b; margin: 6px 0 18px; }
 .login-card > div { display: inline-block; }
 
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; padding: 16px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; padding: 16px; z-index: 50; }
 .dialog { background: #fff; border-radius: 12px; padding: 20px; width: 640px; max-width: 100%; max-height: 90vh; overflow: auto; }
-.dialog h3 { margin: 0 0 12px; color: var(--blue); }
+.dialog h3 { margin: 0 0 12px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #475569; }
 .grid label.full { grid-column: 1 / -1; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-@media (max-width: 640px){ .grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 720px){
+  .sidebar { width: 64px; }
+  .sidebar .brand { font-size: 0; padding: 18px 0; text-align: center; }
+  .sidebar nav a { justify-content: center; }
+  .sidebar nav a span:not(.ic) { display: none; }
+  .grid { grid-template-columns: 1fr; }
+}

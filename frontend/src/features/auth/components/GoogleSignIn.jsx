@@ -1,36 +1,10 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { api, setToken, getToken } from './api.js';
+import { useEffect, useRef } from 'react';
+import { useAuth } from '../../../store/authStore.jsx';
+import { authApi } from '../../../api/auth.api.js';
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-const AuthCtx = createContext(null);
-export const useAuth = () => useContext(AuthCtx);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('wt_user') || 'null'); } catch { return null; }
-  });
-  const authed = !!getToken() && !!user;
-
-  function login(token, u) {
-    setToken(token);
-    localStorage.setItem('wt_user', JSON.stringify(u));
-    setUser(u);
-  }
-  function logout() {
-    setToken(null);
-    localStorage.removeItem('wt_user');
-    setUser(null);
-  }
-
-  return (
-    <AuthCtx.Provider value={{ user, authed, login, logout }}>
-      {children}
-    </AuthCtx.Provider>
-  );
-}
-
-// Google Identity Services sign-in button
-export function GoogleSignIn() {
+export default function GoogleSignIn() {
   const { login } = useAuth();
   const ref = useRef(null);
 
@@ -42,7 +16,7 @@ export function GoogleSignIn() {
         client_id: CLIENT_ID,
         callback: async ({ credential }) => {
           try {
-            const { token, user } = await api.loginGoogle(credential);
+            const { token, user } = await authApi.loginGoogle(credential);
             login(token, user);
           } catch (e) { alert('Login failed: ' + e.message); }
         },

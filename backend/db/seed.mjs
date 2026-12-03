@@ -2,7 +2,7 @@
 import sql from 'mssql';
 import fs from 'node:fs';
 import 'dotenv/config';
-import { dbConfig } from '../src/db.js';
+import { dbConfig } from '../src/config/db.js';
 
 const rows = JSON.parse(fs.readFileSync(new URL('./seed-data.json', import.meta.url), 'utf-8'));
 const pool = await sql.connect(dbConfig);

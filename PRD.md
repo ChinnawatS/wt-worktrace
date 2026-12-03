@@ -52,19 +52,28 @@
 
 ```
 wt-worktrace/
-├── .git/
-├── .gitignore
-├── README.md
-├── PRD.md
-├── docker-compose.yml          # db (+ backend/frontend ตอน dockerize)
-├── backend/                    # Node + Express + Prisma
+├── docker-compose.yml
+├── backend/
+│   ├── server.js                 # entry (listen)
 │   ├── src/
-│   ├── prisma/schema.prisma
-│   └── package.json
-└── frontend/                   # React (Vite)
-    ├── src/
-    └── package.json
+│   │   ├── app.js                # express app (mount /api)
+│   │   ├── config/db.js          # mssql pool
+│   │   ├── middleware/           # auth.js, errorHandler.js
+│   │   ├── routes/               # *.routes.js (thin) + index.js
+│   │   └── services/             # *.service.js (business + DB logic)
+│   └── db/                       # schema.sql, init.mjs, seed.mjs, seed-data.json
+└── frontend/
+    └── src/
+        ├── api/                  # client.js + <feature>.api.js
+        ├── components/common/
+        ├── features/<f>/{pages,components}   # 1 feature = 1 หน้า sidebar
+        ├── layouts/{components,config/menuConfig.js}
+        ├── store/                # authStore
+        ├── i18n/{index.js,locales}
+        └── utils/
 ```
+> **BE แยก routes (thin) + services (logic)** — ดีกว่า cds ที่รวมใน route เดียว
+> **FE แยกตาม features** (pages + components) + sidebar จาก `layouts/config/menuConfig.js`
 
 ---
 

@@ -1,0 +1,27 @@
+{
+  "app_title": "WT Worktrace",
+  "nav": { "dashboard": "Dashboard", "tasks": "Tasks" },
+  "add_task": "Add task",
+  "edit_task": "Edit task",
+  "import_excel": "Import Excel",
+  "create_template": "Create template",
+  "export_excel": "Export Excel",
+  "all_projects": "All projects",
+  "all_status": "All status",
+  "search": "Search...",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "confirm_delete": "Delete this task?",
+  "no_tasks": "No tasks yet",
+  "soon": "Coming soon (M3)",
+  "cols": {
+    "task_id": "Task ID", "date_range": "Date Range", "category": "Category", "title": "Title",
+    "description": "Description", "assigned_to": "Assigned To", "status": "Status",
+    "percent": "% Complete", "mandays": "Mandays", "note": "Note", "project": "Project", "phase": "Phase"
+  },
+  "kpi": { "total": "Total tasks", "complete": "Complete", "mandays": "Total mandays", "by_status": "By status", "by_project": "By project" },
+  "login_title": "Sign in",
+  "login_subtitle": "Sign in with your Google account",
+  "logout": "Sign out"
+}
